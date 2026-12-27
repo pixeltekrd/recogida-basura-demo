@@ -151,7 +151,7 @@ function checkTruck(b, current) {
 }
 
 const handlers = [
-  ['GET', /^\/config$/, () => ({ center: CENTER, municipality: 'Villa Bisonó (Navarrete)', tileUrl: TILES, wasteTypes: WASTE })],
+  ['GET', /^\/config$/, () => ({ center: CENTER, municipality: 'Villa Bisonó (Navarrete), Rep. Dom.', tileUrl: TILES, wasteTypes: WASTE })],
   ['GET', /^\/public\/routes$/, () => db.routes.map(publicRoute)],
   ['POST', /^\/admin\/login$/, (b) => {
     if (b.password !== PASSWORD) fail(401, 'Datos de acceso incorrectos');
