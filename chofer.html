@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chofer · Recogida de basura</title>
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#12633f">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/leaflet/leaflet.js" defer></script>
+<script type="module" src="js/backend.js"></script>
+<script type="module" src="js/chofer.js"></script>
+</head>
+<body>
+<div class="demo"><strong>Demostración</strong> · código C3 (o C1, ya en ruta), PIN 123456
+  <span><a href="index.html">Portal</a> <a href="chofer.html">Chofer</a> <a href="admin.html">Panel</a> <button id="demo-reset" type="button">Reiniciar</button></span></div>
+<form id="login" class="card login" hidden>
+  <h1>Acceso del chofer</h1>
+  <label>Código del camión<input name="code" autocomplete="username" autocapitalize="characters" required></label>
+  <label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+  <button class="primary big">Entrar</button>
+  <p class="error" role="alert"></p>
+</form>
+<div id="app" class="driver" hidden>
+  <header class="bar"><h1 id="truck"></h1><span id="conn" class="conn" role="status"></span>
+    <button id="voice" aria-pressed="false">Activar voz</button><button id="logout">Salir</button></header>
+  <section id="choose" hidden><p id="phoneNote" class="notice" hidden>Este dispositivo será el GPS del camión. Su ubicación se publica solo durante el recorrido. Mantenga esta pantalla abierta y el equipo cargando.</p><h2>Elija la ruta</h2><div id="routes"></div></section>
+  <section id="guide" hidden>
+    <div id="warning" class="warning" role="alert" hidden></div>
+    <div class="next"><div id="turn" class="turn"></div><div id="stop" class="stop"></div></div>
+    <div id="map"></div>
+    <div class="actions">
+      <button id="undo" class="big">Deshacer</button>
+      <button id="skip" class="big">Saltar</button>
+      <button id="done" class="primary big">Recogida</button>
+      <button id="end" class="danger big">Finalizar</button>
+    </div>
+  </section>
+  <p id="error" class="error" role="alert"></p>
+</div>
+</body>
+</html>

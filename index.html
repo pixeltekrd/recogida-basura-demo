@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recogida de basura en vivo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/leaflet/leaflet.js" defer></script>
+<script type="module" src="js/backend.js"></script>
+<script type="module" src="js/portal.js"></script>
+</head>
+<body>
+<div class="demo"><strong>Demostración</strong> · camiones y datos ficticios
+  <span><a href="index.html">Portal</a> <a href="chofer.html">Chofer</a> <a href="admin.html">Panel</a> <button id="demo-reset" type="button">Reiniciar</button></span></div>
+<header class="bar"><h1>Recogida de basura en vivo</h1><span id="conn" class="conn" role="status"></span></header>
+<main class="split">
+  <aside>
+    <section>
+      <h2>¿Cuándo pasa por mi calle?</h2>
+      <p class="muted">Toque el mapa en su domicilio o use su ubicación.</p>
+      <button id="locate" class="primary">Usar mi ubicación</button>
+      <div id="near" aria-live="polite"></div>
+    </section>
+    <section><h2>Camiones en ruta</h2><div id="trips"></div></section>
+    <section><h2>Rutas y horarios</h2><div id="routes"></div></section>
+  </aside>
+  <div id="map" aria-label="Mapa de rutas y camiones"></div>
+</main>
+</body>
+</html>

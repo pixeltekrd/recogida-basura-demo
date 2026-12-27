@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel municipal · Recogida de basura</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/leaflet/leaflet.js" defer></script>
+<script type="module" src="js/backend.js"></script>
+<script type="module" src="js/admin.js"></script>
+</head>
+<body>
+<div class="demo"><strong>Demostración</strong> · contraseña demo-admin
+  <span><a href="index.html">Portal</a> <a href="chofer.html">Chofer</a> <a href="admin.html">Panel</a> <button id="demo-reset" type="button">Reiniciar</button></span></div>
+<form id="login" class="card login" hidden>
+  <h1>Panel municipal</h1>
+  <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="primary big">Entrar</button>
+  <p class="error" role="alert"></p>
+</form>
+<div id="app" hidden>
+  <header class="bar"><h1>Panel municipal</h1>
+    <nav><button data-tab="live">En vivo</button><button data-tab="routes">Rutas</button><button data-tab="trucks">Camiones</button><button data-tab="history">Histórico</button></nav>
+    <span id="conn" class="conn" role="status"></span><button id="logout">Salir</button></header>
+  <main class="split">
+    <aside>
+      <p id="error" class="error" role="alert"></p>
+      <section data-panel="live"><h2>Recorridos en curso</h2><div id="trips"></div><h2>Señal GPS</h2><div id="fleet"></div></section>
+      <section data-panel="routes" hidden>
+        <div id="routeList"><button id="newRoute" class="primary">Nueva ruta</button><div id="routes"></div></div>
+        <form id="routeForm" hidden>
+          <h2 id="routeTitle"></h2>
+          <label>Nombre<input name="name" maxlength="80" required></label>
+          <label>Residuo<select name="wasteType"></select></label>
+          <div class="row"><label>Hora de inicio<input name="startTime" type="time" required></label><label>Color<input name="color" type="color"></label></div>
+          <fieldset><legend>Días</legend><div id="days" class="days"></div></fieldset>
+          <h3>Paradas</h3><p class="muted">Pulse el mapa para añadir paradas y arrástrelas para moverlas.</p>
+          <ol id="stops" class="stops"></ol><p id="planInfo" class="muted" role="status"></p>
+          <div class="row"><button class="primary">Guardar</button><button type="button" id="cancelRoute">Cancelar</button></div>
+        </form>
+      </section>
+      <section data-panel="trucks" hidden>
+        <form id="truckForm">
+          <h2 id="truckTitle">Nuevo camión</h2>
+          <label>Código<input name="code" maxlength="20" required></label>
+          <label>Nombre público<input name="name" maxlength="80" required></label>
+          <label>IMEI del GPS (vacío: se usa el celular del chofer)<input name="imei" inputmode="numeric" pattern="\d{15}" title="15 dígitos"></label>
+          <label>PIN del chofer<input name="pin" inputmode="numeric" pattern="\d{6,10}" title="Entre 6 y 10 dígitos" autocomplete="off"></label>
+          <div class="row"><button class="primary">Guardar</button><button type="button" id="cancelTruck">Limpiar</button></div>
+        </form>
+        <div id="key" class="notice" hidden></div>
+        <div id="trucks"></div>
+      </section>
+      <section data-panel="history" hidden><h2>Últimos recorridos</h2><div id="history"></div></section>
+    </aside>
+    <div id="map"></div>
+  </main>
+</div>
+</body>
+</html>
