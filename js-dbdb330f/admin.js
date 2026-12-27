@@ -35,7 +35,18 @@ function showTab(name) {
   if (name === 'history') run(loadHistory)();
 }
 
+const onTrip = (truck) => trips.some((t) => t.truckId === truck.id);
+const truckStatus = (truck) => (truck.faultAt ? 'broken' : onTrip(truck) ? 'active' : 'idle');
+const STATUS = { active: 'En ruta', idle: 'Disponible', broken: 'Averiado' };
+
+function renderSummary() {
+  const count = (status) => trucks.filter((t) => truckStatus(t) === status).length;
+  $('#summary').replaceChildren(...[['active', 'En ruta'], ['idle', 'Disponibles'], ['broken', 'Averiados']].map(([status, label]) => (
+    el('button', { className: `stat ${status}`, onclick: () => showTab('trucks') }, el('strong', {}, String(count(status))), label))));
+}
+
 function renderLive() {
+  renderSummary();
   if (!draft) drawRoutes(routeLayer, routes, trips);
   drawTrucks(trips);
   $('#trips').replaceChildren(...(trips.length ? trips.map((t) => tripCard(t,
@@ -54,9 +65,11 @@ function renderLive() {
 
 function renderTrucks() {
   $('#trucks').replaceChildren(...trucks.map((t) => el('div', { className: 'card' },
-    el('h3', {}, `${t.code} · ${t.name}`),
+    el('h3', {}, `${t.code} · ${t.name}`, el('span', { className: `badge ${truckStatus(t)}` }, STATUS[truckStatus(t)])),
+    t.faultAt && el('p', { className: 'error' }, `${t.faultNote || 'Sin motivo indicado'} · desde ${new Date(t.faultAt).toLocaleDateString('es-DO')}`),
     el('p', { className: 'muted' }, t.imei ? `IMEI ${t.imei}` : 'GPS: celular o tablet del chofer'),
     el('div', { className: 'row' },
+      el('button', { onclick: run(() => toggleFault(t)) }, t.faultAt ? 'Marcar reparado' : 'Marcar averiado'),
       el('button', { onclick: () => editTruck(t) }, 'Editar'),
       t.imei && el('button', {
         onclick: run(async () => {
@@ -67,6 +80,16 @@ function renderTrucks() {
         className: 'danger',
         onclick: run(async () => { if (confirm(`¿Dar de baja ${t.code}?`)) await api(`/admin/trucks/${t.id}`, 'DELETE'); }),
       }, 'Dar de baja')))));
+}
+
+async function toggleFault(truck) {
+  if (truck.faultAt) {
+    if (confirm(`¿${truck.code} ya está reparado?`)) await api(`/admin/trucks/${truck.id}/fault`, 'POST', { broken: false });
+    return;
+  }
+  const warning = onTrip(truck) ? ' Su recorrido en curso se finalizará.' : '';
+  const note = prompt(`Marcar ${truck.code} como averiado.${warning} Motivo (opcional):`);
+  if (note !== null) await api(`/admin/trucks/${truck.id}/fault`, 'POST', { broken: true, note: note.trim() });
 }
 
 function showKey(key) {
@@ -253,9 +276,10 @@ async function open() {
   await loadRoutes();
   if (routes.length) map.fitBounds(L.latLngBounds(routes.flatMap((r) => r.geometry)), { padding: [30, 30] });
   listen('/admin/stream', (data) => {
-    const fleetChanged = JSON.stringify(data.trucks.map((t) => [t.id, t.code, t.name, t.imei]))
-      !== JSON.stringify(trucks.map((t) => [t.id, t.code, t.name, t.imei]));
+    const summary = () => JSON.stringify(trucks.map((t) => [t.id, t.code, t.name, t.imei, t.faultAt, t.faultNote, truckStatus(t)]));
+    const before = summary();
     ({ trips, trucks } = data);
+    const fleetChanged = summary() !== before;
     renderLive();
     if (fleetChanged) renderTrucks();
   }, () => api('/admin/trips').catch((e) => { if (e.status === 401) location.reload(); }));

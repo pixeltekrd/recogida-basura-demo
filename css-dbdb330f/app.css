@@ -45,6 +45,10 @@ aside { overflow:auto; padding:1.1rem; } aside section { margin-bottom:1.75rem; 
 .hero { background:var(--soft); border-radius:var(--radius); padding:1.1rem; } .hero .card { box-shadow:none; }
 .answer strong { display:block; font-size:1.55rem; line-height:1.2; letter-spacing:-.02em; margin:.15rem 0; }
 .badge { margin-left:auto; font-size:.82rem; font-weight:600; background:var(--soft); color:var(--brand); border-radius:99px; padding:.15rem .6rem; white-space:nowrap; }
+.badge.idle { background:#e9efec; color:var(--muted); } .badge.broken { background:#fbe9e7; color:var(--danger); }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; margin-bottom:1.5rem; }
+.stat { padding:.8rem .3rem; border-radius:var(--radius); background:var(--card); box-shadow:var(--shadow); font-size:.88rem; color:var(--muted); } .stat strong { display:block; font-size:1.9rem; line-height:1.15; color:var(--ink); }
+.stat.active strong { color:var(--brand); } .stat.broken strong { color:var(--danger); }
 .dot { width:.8rem; height:.8rem; border-radius:50%; flex:none; }
 .track { height:8px; border-radius:99px; background:#e6ece9; overflow:hidden; margin:.6rem 0; } .track i { display:block; height:100%; border-radius:99px; }
 .muted { color:var(--muted); font-size:.92rem; } .error { color:var(--danger); font-weight:600; } .error:empty { display:none; }

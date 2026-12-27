@@ -3,7 +3,7 @@
 import { createRouter } from './routing.js';
 import { cumulative } from './geo.js';
 
-const STORAGE = 'basura-demo-v2';
+const STORAGE = 'basura-demo-v3';
 const SPEED = 9;
 const CENTER = [19.56378, -70.87582];
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -65,7 +65,10 @@ async function seed() {
   db = {
     nextId: 100,
     routes,
-    trucks: [1, 2, 3].map((n) => ({ id: n, code: `C${n}`, name: `Camión ${n}`, imei: `35000000000000${n}`, pin: PIN })),
+    trucks: [1, 2, 3, 4].map((n) => ({
+      id: n, code: `C${n}`, name: `Camión ${n}`, imei: `35000000000000${n}`, pin: PIN,
+      faultAt: n === 4 ? now - 86_400_000 : null, faultNote: n === 4 ? 'Falla de motor' : null,
+    })),
     trips: [1, 2].map((n) => ({ id: n, routeId: n, truckId: n, startedAt: now - n * 25_000, auto: true, marks: {} })),
     history: [],
     session: null,
@@ -171,6 +174,7 @@ const handlers = [
   ['GET', /^\/driver\/routes\/(\d+)$/, (b, id) => db.routes.find((r) => r.id === id) ?? fail(404, 'Ruta no encontrada')],
   ['POST', /^\/driver\/trip$/, (b) => {
     const { id } = need('driver');
+    if (db.trucks.find((t) => t.id === id)?.faultAt) fail(409, 'El camión está marcado como averiado');
     if (db.trips.some((t) => t.truckId === id || t.routeId === b.routeId)) fail(409, 'El camión o la ruta ya tienen un recorrido en curso');
     db.trips.push({ id: db.nextId++, routeId: b.routeId, truckId: id, startedAt: Date.now(), auto: false, marks: {} });
   }],
@@ -201,6 +205,13 @@ const handlers = [
     Object.assign(truck, checkTruck(b, truck));
   }],
   ['POST', /^\/admin\/trucks\/(\d+)\/key$/, () => ({ deviceKey: 'clave-de-ejemplo' })],
+  ['POST', /^\/admin\/trucks\/(\d+)\/fault$/, (b, id) => {
+    need('admin');
+    const truck = db.trucks.find((t) => t.id === id) ?? fail(404, 'Camión no encontrado');
+    Object.assign(truck, { faultAt: b.broken ? Date.now() : null, faultNote: b.broken ? b.note || null : null });
+    const trip = b.broken && db.trips.find((t) => t.truckId === id);
+    if (trip) finish(trip);
+  }],
   ['DELETE', /^\/admin\/trucks\/(\d+)$/, (b, id) => {
     need('admin');
     if (db.trips.some((t) => t.truckId === id)) fail(409, 'El camión tiene un recorrido en curso');
