@@ -48,7 +48,7 @@ function renderLive() {
       }, 'Finalizar'))))
     : [el('p', { className: 'muted' }, 'No hay recorridos en curso.')]));
   $('#fleet').replaceChildren(...(trucks.length ? trucks.map((t) => el('p', {}, el('strong', {}, t.code), ' ',
-    t.ts ? `${Math.round(t.speed)} km/h · ${new Date(t.ts).toLocaleString('es')}` : 'sin datos'))
+    t.ts ? `${Math.round(t.speed)} km/h · ${new Date(t.ts).toLocaleString('es-DO')}` : 'sin datos'))
     : [el('p', { className: 'muted' }, 'Registre un camión en la pestaña Camiones.')]));
 }
 
@@ -127,7 +127,7 @@ function openRoute(route) {
   const f = routeForm.elements;
   routeForm.reset();
   f.name.value = route?.name ?? '';
-  f.wasteType.value = route?.wasteType ?? 'Resto';
+  f.wasteType.value = route?.wasteType ?? 'Domésticos';
   f.startTime.value = route?.startTime ?? '07:00';
   f.color.value = route?.color ?? '#1769aa';
   for (const box of document.querySelectorAll('#days input')) box.checked = route?.days.includes(Number(box.value)) ?? false;
@@ -225,7 +225,7 @@ async function loadHistory() {
     el('thead', {}, el('tr', {}, ...['Ruta', 'Camión', 'Inicio', 'Fin', 'Paradas'].map((h) => el('th', {}, h)))),
     el('tbody', {}, ...rows.map((r) => el('tr', {},
       el('td', {}, r.route), el('td', {}, r.truck),
-      el('td', {}, new Date(r.startedAt).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' })),
+      el('td', {}, new Date(r.startedAt).toLocaleString('es-DO', { dateStyle: 'short', timeStyle: 'short' })),
       el('td', {}, r.endedAt ? time(r.endedAt) : 'En curso'),
       el('td', {}, `${r.done}/${r.total}${r.skipped ? `, ${r.skipped} saltadas` : ''}`)))))
     : el('p', { className: 'muted' }, 'Aún no hay recorridos.'));

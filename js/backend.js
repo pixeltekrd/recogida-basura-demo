@@ -3,17 +3,17 @@
 import { createRouter } from './routing.js';
 import { cumulative } from './geo.js';
 
-const STORAGE = 'basura-demo-v1';
+const STORAGE = 'basura-demo-v2';
 const SPEED = 9;
-const CENTER = [40.4168, -3.7038];
+const CENTER = [19.56378, -70.87582];
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const WASTE = ['Resto', 'Orgánico', 'Envases', 'Papel y cartón', 'Vidrio', 'Voluminosos'];
+const WASTE = ['Domésticos', 'Orgánicos', 'Reciclables', 'Comerciales', 'Escombros', 'Poda y voluminosos'];
 const PIN = '123456';
 const PASSWORD = 'demo-admin';
 const SEEDS = [
-  { name: 'Centro', wasteType: 'Resto', color: '#1769aa', startTime: '07:00', days: [1, 3, 5], shape: [[0, 0], [2, 4], [6, 6], [9, 2], [7, -4], [2, -5]] },
-  { name: 'Barrio Sur', wasteType: 'Envases', color: '#b8560b', startTime: '08:30', days: [2, 4, 6], shape: [[-4, 2], [-6, 7], [-10, 8], [-12, 2], [-9, -4]] },
-  { name: 'Oeste', wasteType: 'Orgánico', color: '#6a3d9a', startTime: '09:00', days: [0, 1, 2, 3, 4, 5, 6], shape: [[3, -8], [7, -9], [9, -13]] },
+  { name: 'Ruta 1', wasteType: 'Domésticos', color: '#1769aa', startTime: '07:00', days: [1, 3, 5], shape: [[0, 0], [1.5, 2], [4, 2.5], [5, 0], [4, -2.5], [1.5, -3]] },
+  { name: 'Ruta 2', wasteType: 'Reciclables', color: '#b8560b', startTime: '08:30', days: [2, 4, 6], shape: [[-1.5, 1], [-2.5, 3.5], [-5, 4], [-6, 1], [-4.5, -2]] },
+  { name: 'Ruta 3', wasteType: 'Orgánicos', color: '#6a3d9a', startTime: '09:00', days: [0, 1, 2, 3, 4, 5, 6], shape: [[2, -4], [4, -5], [6, -7]] },
 ];
 
 const realFetch = window.fetch.bind(window);
@@ -151,7 +151,7 @@ function checkTruck(b, current) {
 }
 
 const handlers = [
-  ['GET', /^\/config$/, () => ({ center: CENTER, tileUrl: TILES, wasteTypes: WASTE })],
+  ['GET', /^\/config$/, () => ({ center: CENTER, municipality: 'Villa Bisonó (Navarrete)', tileUrl: TILES, wasteTypes: WASTE })],
   ['GET', /^\/public\/routes$/, () => db.routes.map(publicRoute)],
   ['POST', /^\/admin\/login$/, (b) => {
     if (b.password !== PASSWORD) fail(401, 'Datos de acceso incorrectos');

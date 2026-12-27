@@ -18,7 +18,7 @@ function say(key, message) {
   if (!voice || spoken.has(key)) return;
   spoken.add(key);
   const utterance = new SpeechSynthesisUtterance(message);
-  utterance.lang = 'es-ES';
+  utterance.lang = 'es-MX';
   speechSynthesis.speak(utterance);
 }
 

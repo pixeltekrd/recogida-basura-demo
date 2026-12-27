@@ -1,12 +1,12 @@
 import { cumulative, distance } from './geo.js';
 
 const TURNS = {
-  'left': 'gire a la izquierda',
-  'right': 'gire a la derecha',
-  'slight left': 'gire levemente a la izquierda',
-  'slight right': 'gire levemente a la derecha',
-  'sharp left': 'gire cerrado a la izquierda',
-  'sharp right': 'gire cerrado a la derecha',
+  'left': 'doble a la izquierda',
+  'right': 'doble a la derecha',
+  'slight left': 'doble levemente a la izquierda',
+  'slight right': 'doble levemente a la derecha',
+  'sharp left': 'doble cerrado a la izquierda',
+  'sharp right': 'doble cerrado a la derecha',
   'straight': 'siga recto',
   'uturn': 'cambie de sentido',
 };

@@ -1,7 +1,10 @@
 import { $, api, createMap, createTruckLayer, dot, drawRoutes, el, isToday, listen, schedule, time, tripCard } from './common.js';
 
 const NEAR_METRES = 500;
-const map = createMap(await api('/config'));
+const config = await api('/config');
+document.title = `Recogida de basura · ${config.municipality}`;
+$('h1').textContent = document.title;
+const map = createMap(config);
 const routeLayer = L.layerGroup().addTo(map);
 const drawTrucks = createTruckLayer(map);
 let routes = [];
@@ -26,7 +29,7 @@ function renderRoutes() {
     el('p', {}, `${r.wasteType}${isToday(r) ? ' · Hoy' : ''}`),
     el('p', { className: 'muted' }, schedule(r)),
     r.lastEndedAt && el('p', { className: 'muted' },
-      `Último recorrido: ${new Date(r.lastEndedAt).toLocaleDateString('es')} ${time(r.lastEndedAt)}`),
+      `Último recorrido: ${new Date(r.lastEndedAt).toLocaleDateString('es-DO')} ${time(r.lastEndedAt)}`),
     el('button', { onclick: () => map.fitBounds(L.latLngBounds(r.geometry), { padding: [30, 30] }) }, 'Ver ruta')))
     : [el('p', { className: 'muted' }, 'Todavía no hay rutas publicadas.')]));
 }

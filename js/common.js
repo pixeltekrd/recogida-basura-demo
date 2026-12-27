@@ -36,13 +36,13 @@ export async function api(path, method = 'GET', body) {
   return data;
 }
 
-export const time = (ts) => new Date(ts).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+export const time = (ts) => new Date(ts).toLocaleTimeString('es-DO', { hour: 'numeric', minute: '2-digit' });
 export const metres = (m) => (m < 1000 ? `${Math.max(0, Math.round(m / 10) * 10)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 export const schedule = (route) => {
   const days = route.days.length === 7
     ? 'Todos los días'
     : WEEK.filter((d) => route.days.includes(d)).map((d) => DAYS[d]).join(', ');
-  return `${days} · ${route.startTime}`;
+  return `${days} · ${time(new Date(`2000-01-01T${route.startTime}`))}`;
 };
 export const isToday = (route) => route.days.includes(new Date().getDay());
 export const nextStop = (trip) => trip.stops.find((s) => s.status === 'pending');

@@ -1,4 +1,6 @@
-# Recogida de basura en vivo: demostración
+# Recogida de basura en vivo: demostración para Villa Bisonó (Navarrete)
+
+Propuesta sin carácter oficial.
 
 Muestra del portal ciudadano, la pantalla del chofer y el panel municipal.
 
