@@ -16,6 +16,7 @@ export function createPhoneGps(onChange) {
   let watch = null;
   let timer = null;
   let lastEvent = 0;
+  let lastQueued = 0;
   let sending = null;
 
   const save = () => {
@@ -33,8 +34,6 @@ export function createPhoneGps(onChange) {
       return onChange();
     }
     state.error = '';
-    const last = queue.at(-1) ?? state.fix;
-    if (last && timestamp - last.ts < MIN_INTERVAL) return;
     state.fix = {
       ts: Math.round(timestamp),
       lat: coords.latitude,
@@ -42,9 +41,13 @@ export function createPhoneGps(onChange) {
       speed: Math.max(0, (coords.speed || 0) * 3.6),
       heading: coords.heading || 0,
     };
-    queue.push(state.fix);
-    if (queue.length > MAX_QUEUE) queue.shift();
-    save();
+    // La guía usa todas las lecturas; al servidor va una cada pocos segundos.
+    if (timestamp - lastQueued >= MIN_INTERVAL) {
+      lastQueued = timestamp;
+      queue.push(state.fix);
+      if (queue.length > MAX_QUEUE) queue.shift();
+      save();
+    }
     onChange();
   };
 
@@ -82,7 +85,6 @@ export function createPhoneGps(onChange) {
 
   return {
     state,
-    flush,
     start(id) {
       if (tripId === id) return;
       this.stop();
@@ -113,6 +115,7 @@ export function createPhoneGps(onChange) {
       watch = null;
       tripId = null;
       queue = [];
+      lastQueued = 0;
       Object.assign(state, { fix: null, error: '', offline: false, pending: 0 });
       localStorage.removeItem(STORAGE);
     },

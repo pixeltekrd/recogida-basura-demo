@@ -66,8 +66,11 @@ table { width:100%; border-collapse:collapse; font-size:.88rem; background:var(-
 
 .driver { height:100dvh; display:flex; flex-direction:column; } #choose { padding:1.1rem; overflow:auto; width:100%; max-width:640px; margin:0 auto; } #choose h2 { font-size:1.4rem; } #choose .card button { width:100%; margin-top:.6rem; }
 #guide { flex:1; min-height:0; display:flex; flex-direction:column; } #guide #map { flex:1; min-height:120px; }
-.next { padding:1rem; background:var(--brand-dark); color:#fff; } .turn { font-size:1.65rem; font-weight:700; line-height:1.15; letter-spacing:-.02em; } .stop { font-size:1.1rem; margin-top:.4rem; }
-.actions { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; padding:.8rem 1rem 1.1rem; background:var(--card); } .actions .primary { grid-column:1/-1; min-height:72px; font-size:1.4rem; } .actions button:not(.primary) { min-height:52px; padding:.4rem; font-size:1rem; }
+.next { padding:.9rem 1rem; background:var(--brand-dark); color:#fff; display:flex; gap:1rem; align-items:center; } .away { font-size:1.9rem; font-weight:800; line-height:1.1; letter-spacing:-.02em; } .turn { font-size:1.25rem; font-weight:700; line-height:1.2; } .street { margin-top:.25rem; opacity:.85; }
+.arrow svg { display:block; width:1.5rem; height:1.5rem; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; } .next .arrow { flex:none; } .next .arrow svg { width:4.5rem; height:4.5rem; }
+.corner { width:36px; height:36px; display:grid; place-items:center; border-radius:10px; background:#14201a; color:#fff; box-shadow:0 2px 8px #14201a59; }
+.ahead { padding:.8rem 1rem 1rem; background:var(--card); } .ahead p { margin:0; font-weight:600; } .ahead ol { list-style:none; margin:0; padding:0; } .ahead li { display:flex; align-items:center; gap:.7rem; padding:.5rem 0 0; } .ahead b { margin-left:auto; white-space:nowrap; }
+.driver .bar button, .conn { white-space:nowrap; } .driver .bar h1 { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .driver > .error { margin:0; padding:.6rem 1rem; }
 
 @media (max-width:760px) {

@@ -35,6 +35,14 @@ export function cumulative(line) {
   return out;
 }
 
+export function pointAt(line, offset) {
+  const cum = cumulative(line);
+  let i = 1;
+  while (i < line.length - 1 && cum[i] < offset) i++;
+  const t = Math.max(0, Math.min(1, (offset - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)));
+  return line[i - 1].map((v, k) => v + t * (line[i][k] - v));
+}
+
 // Busca solo entre `from` y `to`, y a igual distancia prefiere lo más cercano al avance
 // previo: así una calle recorrida dos veces no hace saltar el avance.
 export function project(line, cum, p, from, to, near) {

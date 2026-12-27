@@ -1,9 +1,9 @@
 // Demo estática: sustituye al servidor dentro del navegador. Los datos son ficticios
 // y se guardan solo en este navegador. No se usa en la instalación real.
 import { createRouter } from './routing.js';
-import { cumulative } from './geo.js';
+import { pointAt } from './geo.js';
 
-const STORAGE = 'basura-demo-v3';
+const STORAGE = 'basura-demo-v4';
 const SPEED = 9;
 const CENTER = [19.56378, -70.87582];
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -13,7 +13,7 @@ const PASSWORD = 'demo-admin';
 const SEEDS = [
   { name: 'Ruta 1', wasteType: 'Domésticos', color: '#1769aa', startTime: '07:00', days: [1, 3, 5], shape: [[0, 0], [1.5, 2], [4, 2.5], [5, 0], [4, -2.5], [1.5, -3]] },
   { name: 'Ruta 2', wasteType: 'Reciclables', color: '#b8560b', startTime: '08:30', days: [2, 4, 6], shape: [[-1.5, 1], [-2.5, 3.5], [-5, 4], [-6, 1], [-4.5, -2]] },
-  { name: 'Ruta 3', wasteType: 'Orgánicos', color: '#6a3d9a', startTime: '09:00', days: [0, 1, 2, 3, 4, 5, 6], shape: [[2, -4], [4, -5], [6, -7]] },
+  { name: 'Ruta 3', wasteType: 'Orgánicos', color: '#6a3d9a', startTime: '09:00', days: [0, 1, 2, 3, 4, 5, 6], shape: [[2, -4], [4, -5], [6, -7], [5, -9.5], [3, -10], [1, -9], [-0.5, -7], [0.5, -5]] },
 ];
 
 const realFetch = window.fetch.bind(window);
@@ -26,14 +26,6 @@ function load() {
   const raw = localStorage.getItem(STORAGE);
   if (raw) db = JSON.parse(raw);
   return Boolean(raw);
-}
-
-function pointAt(line, offset) {
-  const cum = cumulative(line);
-  let i = 1;
-  while (i < line.length - 1 && cum[i] < offset) i++;
-  const t = Math.max(0, Math.min(1, (offset - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)));
-  return line[i - 1].map((v, k) => v + t * (line[i][k] - v));
 }
 
 async function buildRoute(body, id, snapStops) {
@@ -58,9 +50,13 @@ async function buildRoute(body, id, snapStops) {
 }
 
 async function seed() {
-  const routes = await Promise.all(SEEDS.map(({ shape, ...r }, i) => buildRoute({
-    ...r, stops: shape.map(([y, x], n) => ({ name: `${r.name}, punto ${n + 1}`, lat: CENTER[0] + y / 1000, lng: CENTER[1] + x / 1000 })),
-  }, i + 1, true)));
+  // De una en una: el servicio público de calles rechaza las peticiones simultáneas.
+  const routes = [];
+  for (const { shape, ...r } of SEEDS) {
+    routes.push(await buildRoute({
+      ...r, stops: shape.map(([y, x], n) => ({ name: `${r.name}, punto ${n + 1}`, lat: CENTER[0] + y / 1000, lng: CENTER[1] + x / 1000 })),
+    }, routes.length + 1, true));
+  }
   const now = Date.now();
   db = {
     nextId: 100,
@@ -69,14 +65,26 @@ async function seed() {
       id: n, code: `C${n}`, name: `Camión ${n}`, imei: `35000000000000${n}`, pin: PIN,
       faultAt: n === 4 ? now - 86_400_000 : null, faultNote: n === 4 ? 'Falla de motor' : null,
     })),
-    trips: [1, 2].map((n) => ({ id: n, routeId: n, truckId: n, startedAt: now - n * 25_000, auto: true, marks: {} })),
+    trips: [1, 2].map((n) => ({ id: n, routeId: n, truckId: n, startedAt: now - n * 25_000, auto: true })),
     history: [],
     session: null,
   };
   save();
 }
 
-const ready = load() ? Promise.resolve() : seed();
+// Si la primera vez no hubo calles, se piden de nuevo: sin ellas no hay giros que anunciar.
+async function retryStreets() {
+  for (const { id } of db.routes.filter((r) => !r.snapped)) {
+    const route = await buildRoute(db.routes.find((r) => r.id === id), id, true);
+    if (!route.snapped) return;
+    load();
+    db.routes = db.routes.map((r) => (r.id === id ? { ...route, lastEndedAt: r.lastEndedAt } : r));
+    for (const trip of db.trips) if (trip.routeId === id) trip.startedAt = Date.now();
+    save();
+  }
+}
+
+const ready = load() ? retryStreets() : seed();
 
 // La posición depende solo de la hora: todas las pestañas ven lo mismo.
 function view(trip) {
@@ -98,12 +106,11 @@ function view(trip) {
     stale: false,
     offRoute: false,
     stops: route.stops.map(({ offset, ...s }) => {
-      const mark = trip.marks[s.seq];
-      const status = mark?.status ?? (progress >= offset ? 'done' : 'pending');
+      const status = progress >= offset ? 'done' : 'pending';
       return {
         ...s,
         status,
-        resolvedAt: status === 'pending' ? null : mark?.at ?? trip.startedAt + offset / SPEED * 1000,
+        resolvedAt: status === 'pending' ? null : trip.startedAt + offset / SPEED * 1000,
         eta: status === 'pending' ? now + Math.max(0, offset - progress) / SPEED * 1000 : null,
       };
     }),
@@ -131,7 +138,7 @@ function live() {
       && Date.now() - trip.startedAt > 30 * 60_000;
     if (!abandoned && v.stops.some((s) => s.status === 'pending')) continue;
     finish(trip);
-    if (trip.auto) db.trips.push({ ...trip, id: db.nextId++, startedAt: Date.now(), marks: {} });
+    if (trip.auto) db.trips.push({ ...trip, id: db.nextId++, startedAt: Date.now() });
     changed = true;
   }
   if (changed) save();
@@ -176,10 +183,8 @@ const handlers = [
     const { id } = need('driver');
     if (db.trucks.find((t) => t.id === id)?.faultAt) fail(409, 'El camión está marcado como averiado');
     if (db.trips.some((t) => t.truckId === id || t.routeId === b.routeId)) fail(409, 'El camión o la ruta ya tienen un recorrido en curso');
-    db.trips.push({ id: db.nextId++, routeId: b.routeId, truckId: id, startedAt: Date.now(), auto: false, marks: {} });
+    db.trips.push({ id: db.nextId++, routeId: b.routeId, truckId: id, startedAt: Date.now(), auto: false });
   }],
-  ['POST', /^\/driver\/stops\/(\d+)$/, (b, seq) => { ownTrip().marks[seq] = { status: b.status, at: Date.now() }; }],
-  ['POST', /^\/driver\/trip\/end$/, () => finish(ownTrip())],
   ['GET', /^\/admin\/trips$/, () => {
     need('admin');
     return [...db.trips.map((t) => {

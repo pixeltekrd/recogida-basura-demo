@@ -24,6 +24,16 @@ export function instruction(step) {
   return action[0].toUpperCase() + action.slice(1) + street;
 }
 
+const bearing = (a, b) => Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI;
+
+// OSRM no anuncia el giro cuando la parada está en la misma esquina: se deduce del trazado.
+function cornerTurn(before, corner, after) {
+  const angle = ((bearing(corner, after) - bearing(before, corner)) % 360 + 540) % 360 - 180;
+  if (Math.abs(angle) < 45) return null;
+  if (Math.abs(angle) > 150) return 'uturn';
+  return angle > 0 ? 'right' : 'left';
+}
+
 function straight(points) {
   return { geometry: points, offsets: cumulative(points), steps: [], snapped: false };
 }
@@ -45,8 +55,16 @@ function fromOsrm(route, points) {
     for (const step of leg.steps) {
       const line = step.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
       push(line[0]);
-      const text = instruction(step);
-      if (text) steps.push({ offset: total, text });
+      let { maneuver } = step;
+      if (maneuver.type === 'depart' && geometry.length > 1 && line.length > 1) {
+        const modifier = cornerTurn(geometry.at(-2), line[0], line[1]);
+        if (modifier) maneuver = { type: 'turn', modifier };
+      }
+      // Sin `text` no hay que avisar, pero el paso indica en qué calle se está.
+      if (maneuver.type !== 'arrive') {
+        const turn = ['roundabout', 'rotary'].includes(maneuver.type) ? 'roundabout' : maneuver.modifier ?? 'straight';
+        steps.push({ offset: total, text: instruction({ ...step, maneuver }), street: step.name || '', turn });
+      }
       line.slice(1).forEach(push);
     }
     offsets.push(total);

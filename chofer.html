@@ -7,10 +7,10 @@
 <link rel="icon" href="icon.svg">
 <meta name="theme-color" content="#12633f">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css-dbdb330f/app.css">
+<link rel="stylesheet" href="css-e9299ee2/app.css">
 <script src="vendor/leaflet/leaflet.js" defer></script>
-<script type="module" src="js-dbdb330f/backend.js"></script>
-<script type="module" src="js-dbdb330f/chofer.js"></script>
+<script type="module" src="js-e9299ee2/backend.js"></script>
+<script type="module" src="js-e9299ee2/chofer.js"></script>
 </head>
 <body>
 <div class="demo"><b>Demo: código C3 (o C1, ya en ruta), PIN 123456</b>
@@ -24,18 +24,13 @@
 </form>
 <div id="app" class="driver" hidden>
   <header class="bar"><h1 id="truck"></h1><span id="conn" class="conn" role="status"></span>
-    <button id="voice" aria-pressed="false" aria-label="Indicaciones por voz">Voz</button><button id="logout">Salir</button></header>
+    <button id="voice" aria-pressed="true" aria-label="Indicaciones por voz">Voz ✓</button><button id="logout">Salir</button></header>
   <section id="choose" hidden><p id="phoneNote" class="notice" hidden>Este dispositivo será el GPS del camión. Su ubicación se publica solo durante el recorrido. Mantenga esta pantalla abierta y el equipo cargando.</p><h2>Elija la ruta</h2><div id="routes"></div></section>
   <section id="guide" hidden>
     <div id="warning" class="warning" role="alert" hidden></div>
-    <div class="next"><div id="turn" class="turn"></div><div id="stop" class="stop"></div></div>
+    <div class="next"><div id="arrow" class="arrow"></div><div><div id="away" class="away"></div><div id="turn" class="turn"></div><div id="street" class="street"></div></div></div>
     <div id="map"></div>
-    <div class="actions">
-      <button id="done" class="primary big">✓ Recogida</button>
-      <button id="undo">Deshacer</button>
-      <button id="skip">Saltar</button>
-      <button id="end" class="danger">Finalizar</button>
-    </div>
+    <div class="ahead"><p id="stop"></p><ol id="ahead"></ol></div>
   </section>
   <p id="error" class="error" role="alert"></p>
 </div>
