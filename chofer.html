@@ -13,7 +13,7 @@
 <script type="module" src="js/chofer.js"></script>
 </head>
 <body>
-<div class="demo"><strong>Demostración</strong> · código C3 (o C1, ya en ruta), PIN 123456
+<div class="demo"><b>Demo: código C3 (o C1, ya en ruta), PIN 123456</b>
   <span><a href="index.html">Portal</a> <a href="chofer.html">Chofer</a> <a href="admin.html">Panel</a> <button id="demo-reset" type="button">Reiniciar</button></span></div>
 <form id="login" class="card login" hidden>
   <h1>Acceso del chofer</h1>
@@ -24,17 +24,17 @@
 </form>
 <div id="app" class="driver" hidden>
   <header class="bar"><h1 id="truck"></h1><span id="conn" class="conn" role="status"></span>
-    <button id="voice" aria-pressed="false">Activar voz</button><button id="logout">Salir</button></header>
+    <button id="voice" aria-pressed="false" aria-label="Indicaciones por voz">Voz</button><button id="logout">Salir</button></header>
   <section id="choose" hidden><p id="phoneNote" class="notice" hidden>Este dispositivo será el GPS del camión. Su ubicación se publica solo durante el recorrido. Mantenga esta pantalla abierta y el equipo cargando.</p><h2>Elija la ruta</h2><div id="routes"></div></section>
   <section id="guide" hidden>
     <div id="warning" class="warning" role="alert" hidden></div>
     <div class="next"><div id="turn" class="turn"></div><div id="stop" class="stop"></div></div>
     <div id="map"></div>
     <div class="actions">
-      <button id="undo" class="big">Deshacer</button>
-      <button id="skip" class="big">Saltar</button>
-      <button id="done" class="primary big">Recogida</button>
-      <button id="end" class="danger big">Finalizar</button>
+      <button id="done" class="primary big">✓ Recogida</button>
+      <button id="undo">Deshacer</button>
+      <button id="skip">Saltar</button>
+      <button id="end" class="danger">Finalizar</button>
     </div>
   </section>
   <p id="error" class="error" role="alert"></p>

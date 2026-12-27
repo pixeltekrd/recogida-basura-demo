@@ -57,10 +57,12 @@ export function createMap(config) {
   return map;
 }
 
+const TRUCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM15 9h4l3 4v3h-7z"/><circle cx="7" cy="17.5" r="2.5"/><circle cx="18" cy="17.5" r="2.5"/></svg>';
+
 export function truckIcon(color, stale) {
-  const node = el('div', { className: `truck${stale ? ' stale' : ''}` }, '🚛');
-  node.style.cssText = `width:38px;height:38px;background:${color}`;
-  return L.divIcon({ html: node, className: '', iconSize: [38, 38] });
+  const node = el('div', { className: `truck${stale ? ' stale' : ''}`, innerHTML: TRUCK });
+  node.style.cssText = `width:42px;height:42px;background:${color}`;
+  return L.divIcon({ html: node, className: '', iconSize: [42, 42] });
 }
 
 export function stopMarker(stop, color) {
@@ -126,10 +128,13 @@ export function createTruckLayer(map) {
 export function tripCard(trip, ...extra) {
   const next = nextStop(trip);
   const done = trip.stops.filter((s) => s.status !== 'pending').length;
+  const fill = el('i');
+  fill.style.cssText = `width:${(done / trip.stops.length) * 100}%;background:${trip.color}`;
   return el('div', { className: 'card' },
-    el('h3', {}, dot(trip.color), trip.routeName),
+    el('h3', {}, dot(trip.color), trip.routeName, next?.eta && el('span', { className: 'badge' }, `Próxima ${time(next.eta)}`)),
     el('p', {}, `${trip.truckName} · ${done} de ${trip.stops.length} paradas`),
-    next && el('p', {}, `Próxima: ${next.name}${next.eta ? ` (aprox. ${time(next.eta)})` : ''}`),
+    el('div', { className: 'track' }, fill),
+    next && el('p', { className: 'muted' }, `Sigue: ${next.name}`),
     trip.stale && el('p', { className: 'error' }, 'Sin señal GPS reciente'),
     ...extra);
 }
@@ -140,10 +145,11 @@ export function listen(path, onData, onLost) {
   let timer;
   const connect = () => {
     source = new EventSource(`/api${path}`);
-    source.onopen = () => { status.textContent = '● En vivo'; };
+    source.onopen = () => { status.textContent = '● En vivo'; status.classList.remove('lost'); };
     source.onmessage = (event) => onData(JSON.parse(event.data));
     source.onerror = () => {
-      status.textContent = '○ Reconectando…';
+      status.textContent = 'Reconectando…';
+      status.classList.add('lost');
       // EventSource no reintenta tras una respuesta HTTP de error.
       if (source.readyState === EventSource.CLOSED) {
         timer = setTimeout(connect, 5000);

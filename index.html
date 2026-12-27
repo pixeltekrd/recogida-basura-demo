@@ -12,15 +12,15 @@
 <script type="module" src="js/portal.js"></script>
 </head>
 <body>
-<div class="demo"><strong>Demostración</strong> · propuesta para Navarrete, con rutas y camiones ficticios
+<div class="demo"><b>Demo: propuesta con rutas y camiones ficticios</b>
   <span><a href="index.html">Portal</a> <a href="chofer.html">Chofer</a> <a href="admin.html">Panel</a> <button id="demo-reset" type="button">Reiniciar</button></span></div>
-<header class="bar"><h1>Recogida de basura en vivo</h1><span id="conn" class="conn" role="status"></span></header>
+<header class="bar"><h1>Recogida de basura <span id="place" class="place"></span></h1><span id="conn" class="conn" role="status"></span></header>
 <main class="split">
   <aside>
-    <section>
+    <section class="hero">
       <h2>¿Cuándo pasa por mi calle?</h2>
-      <p class="muted">Toque el mapa en su domicilio o use su ubicación.</p>
-      <button id="locate" class="primary">Usar mi ubicación</button>
+      <p class="muted">Use su ubicación o toque su casa en el mapa.</p>
+      <button id="locate" class="primary big wide">Usar mi ubicación</button>
       <div id="near" aria-live="polite"></div>
     </section>
     <section><h2>Camiones en ruta</h2><div id="trips"></div></section>

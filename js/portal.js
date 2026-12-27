@@ -3,7 +3,7 @@ import { $, api, createMap, createTruckLayer, dot, drawRoutes, el, isToday, list
 const NEAR_METRES = 500;
 const config = await api('/config');
 document.title = `Recogida de basura · ${config.municipality}`;
-$('h1').textContent = document.title;
+$('#place').textContent = config.municipality;
 const map = createMap(config);
 const routeLayer = L.layerGroup().addTo(map);
 const drawTrucks = createTruckLayer(map);
@@ -25,8 +25,8 @@ function render() {
 
 function renderRoutes() {
   $('#routes').replaceChildren(...(routes.length ? routes.map((r) => el('div', { className: 'card' },
-    el('h3', {}, dot(r.color), r.name),
-    el('p', {}, `${r.wasteType}${isToday(r) ? ' · Hoy' : ''}`),
+    el('h3', {}, dot(r.color), r.name, isToday(r) && el('span', { className: 'badge' }, 'Hoy')),
+    el('p', {}, r.wasteType),
     el('p', { className: 'muted' }, schedule(r)),
     r.lastEndedAt && el('p', { className: 'muted' },
       `Último recorrido: ${new Date(r.lastEndedAt).toLocaleDateString('es-DO')} ${time(r.lastEndedAt)}`),
@@ -49,7 +49,7 @@ function renderNear() {
       else if (stop.status === 'skipped') when = 'Parada no atendida en este recorrido';
       else when = stop.eta ? `Llega aprox. a las ${time(stop.eta)}` : 'En ruta, sin estimación disponible';
     }
-    return el('div', { className: 'card' }, el('h3', {}, dot(route.color), `${route.wasteType}: ${when}`),
+    return el('div', { className: 'card answer' }, el('h3', {}, dot(route.color), route.wasteType), el('strong', {}, when),
       el('p', { className: 'muted' }, `Parada «${stop.name}», a ${Math.round(stop.away)} m`));
   }) : [el('p', {}, `No hay paradas a menos de ${NEAR_METRES} m.`)]));
 }

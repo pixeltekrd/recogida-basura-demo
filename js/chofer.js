@@ -136,7 +136,7 @@ $('#end').addEventListener('click', run(async () => {
 }));
 $('#voice').addEventListener('click', () => {
   voice = !voice;
-  $('#voice').textContent = voice ? 'Voz activada' : 'Activar voz';
+  $('#voice').textContent = voice ? 'Voz ✓' : 'Voz';
   $('#voice').setAttribute('aria-pressed', voice);
   spoken = new Set();
   if (trip && route) renderGuide();
